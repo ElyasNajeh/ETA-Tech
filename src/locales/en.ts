@@ -1,0 +1,98 @@
+import type { Copy } from './types'
+
+export const en = {
+  nav: { home: 'Home', about: 'About Us', services: 'Services', work: 'Our Work', contact: 'Contact Us', privacy: 'Privacy Policy', terms: 'Terms of Service' },
+  ui: {
+    navigation: 'Main navigation', footerNav: 'Footer navigation', exploreSite: 'Explore', openMenu: 'Open menu', closeMenu: 'Close menu',
+    skip: 'Skip to content', switchLanguage: 'العربية · Switch to Arabic', contact: 'Contact Us', exploreWork: 'Explore Our Work',
+    readAbout: 'More about ETA', allServices: 'Explore our services', allWork: 'View all projects', visit: 'Visit website',
+    privateProject: 'Private Business System', reachUs: 'Get in touch', rights: 'All rights reserved.', updated: 'Last updated',
+    email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', external: 'opens in a new tab',
+    emailAction: 'Send an email', chatAction: 'Start a chat',
+  },
+  home: {
+    lineOne: 'We build technology.', specialty: 'Software development & digital solutions',
+    lineTwo: 'You build the future.',
+    intro: 'Custom digital solutions designed to help businesses grow, operate smarter, and move forward.',
+    summary: 'ETA Technology is a software development company focused on building practical, reliable, and modern digital solutions. We help businesses turn their ideas into technology that supports their operations and growth.',
+    serviceTitle: 'Software for the way you work.',
+    workTitle: 'Selected work.',
+    clientTitle: 'Businesses we work with.',
+    cta: 'Let’s build something together.',
+  },
+  about: {
+    headline: 'Practical software for real business needs.',
+    lead: 'Effective Technology Area (ETA Technology) develops custom digital solutions for businesses. We build websites, online stores, business software, and mobile applications that help teams serve their customers and run their operations.',
+    approach: { title: 'How we work', body: 'We start by understanding the people who will use the software and the work it needs to support. That helps us define a clear scope, build around everyday tasks, and make choices that keep the software usable and maintainable over time.' },
+    principles: 'What guides our work',
+    values: [
+      { title: 'Quality', body: 'We pay attention to how the software behaves across devices and in everyday use.' },
+      { title: 'Reliability', body: 'We build with consistent behavior and future maintenance in mind.' },
+      { title: 'Simplicity', body: 'We keep interfaces clear and make common actions easy to find.' },
+      { title: 'Innovation', body: 'We look for better ways to solve problems when they offer practical value.' },
+      { title: 'Business focus', body: 'We base our decisions on the work the software needs to help you do.' },
+    ],
+  },
+  services: {
+    headline: 'Digital solutions for your business.',
+    intro: 'From your public website to the tools your team uses every day, we build software around what your business needs.',
+    solutions: 'Examples of solutions',
+    items: {
+      web: { title: 'Web Development', body: 'Modern websites and web applications tailored to your business needs.', examples: ['Corporate websites', 'Product showcase websites', 'Custom web applications', 'Business portals', 'Digital platforms'] },
+      commerce: { title: 'E-Commerce Solutions', body: 'Online stores and digital ordering systems built for a seamless shopping experience.', examples: ['Online stores', 'Product catalogs', 'Digital ordering systems', 'Product management systems', 'Customer-facing shopping experiences'] },
+      business: { title: 'Business Software', body: 'Custom web and desktop applications that simplify accounting, management, and daily operations.', examples: ['Accounting systems', 'Management systems', 'Desktop applications', 'Business dashboards', 'Reporting systems', 'Custom business software'] },
+      mobile: { title: 'Mobile Applications', body: 'Reliable and user-friendly mobile applications for iOS and Android.', examples: ['Business mobile applications', 'Customer-facing applications', 'Custom mobile solutions'] },
+    },
+  },
+  work: {
+    headline: 'Software at work.',
+    intro: 'Explore client projects across product showcases, online stores, business websites, and software for day-to-day operations.',
+    empty: 'There are no projects to show at the moment.',
+    categories: { showcase: 'Product Showcase', commerce: 'E-Commerce', automotive: 'Automotive Platform', menu: 'Digital Menu', corporate: 'Corporate Website', management: 'Business Management Software' },
+    projects: {
+      emElyas: { title: 'Em Elyas Dates', body: 'A digital showcase for premium dates, designed to present products through a clean and accessible browsing experience.' },
+      ihmom: { title: 'IHMOM Store', body: 'An online store combining product browsing and digital ordering in a seamless shopping experience.' },
+      turmusayya: { title: 'Turmusayya Sweet', body: 'A digital platform showcasing sweets and desserts through an attractive, product-focused design.' },
+      legend: { title: 'Legend Motors', body: 'A modern automotive platform designed to showcase vehicles and simplify the car browsing experience.' },
+      tomoor: { title: 'Tomoor Cafe', body: 'A digital cafe experience featuring an organized menu and an accessible product showcase.' },
+      dotPharm: { title: 'Dot Pharm', body: 'An e-commerce platform for browsing pharmacy products and placing online orders.' },
+      anesa: { title: 'Anesa Kids Center', body: 'A welcoming bilingual website introducing the center and its services to families.' },
+      flock: { title: 'Flock360', body: 'A specialized livestock management and accounting system covering expenses, revenues, outstanding payments, and herd statistics.' },
+    },
+  },
+  contact: { headline: 'Tell us what you want to build.', intro: 'Share what you need and what you would like the software to do. You can reach ETA Technology directly by email, WhatsApp, or social media.' },
+  legal: {
+    privacy: {
+      intro: 'This policy explains how ETA Technology handles information related to its corporate website and inquiries made through the contact channels listed on it.',
+      sections: [
+        { title: 'Information you choose to share', body: 'If you contact us by email, WhatsApp, Instagram, or Facebook, we receive the information you choose to provide, such as your contact details, message, and any project information you include. We use it to respond, discuss your inquiry, and follow up as needed.' },
+        { title: 'Hosting and browser storage', body: 'Our hosting provider may process technical request information such as IP addresses, browser details, requested pages, and timestamps to deliver, secure, and troubleshoot the site. The website stores your language preference in your browser’s local storage. You can clear it in your browser settings. The site itself sets no cookies and uses no advertising or analytics trackers.' },
+        { title: 'External sites and communication', body: 'Portfolio links and contact links take you to external websites or communication services. Their privacy policies govern how they process information, including any information you share when contacting us through their services.' },
+        { title: 'Security and retention', body: 'We take reasonable steps to protect inquiry information. We retain it for as long as reasonably needed to manage the inquiry or relationship and meet any applicable obligations.' },
+        { title: 'Privacy requests and updates', body: 'Depending on applicable law, you may have rights such as access, correction, or deletion. You can send questions and privacy requests to the email below. When this policy changes, we publish the updated version and date on this page.' },
+      ],
+    },
+    terms: {
+      intro: 'These terms apply to use of the ETA Technology corporate website, which provides information about our services, selected client work, and ways to contact us.',
+      sections: [
+        { title: 'Acceptable use', body: 'Use the website lawfully and respect the rights of others. Do not interfere with its operation, attempt unauthorized access, or misuse its content or contact channels.' },
+        { title: 'Content and intellectual property', body: 'ETA Technology’s branding and original website materials belong to ETA Technology or their respective rights holders. Client names, logos, and portfolio references identify the work shown and remain subject to their owners’ rights. Viewing the site does not grant permission to reuse protected material.' },
+        { title: 'External links', body: 'Client websites and third-party contact platforms operate independently. Their content, availability, and terms are governed by their respective operators.' },
+        { title: 'Information and availability', body: 'We may update the site or make it temporarily unavailable. Its content is provided for general information and may change. To the extent permitted by applicable law, ETA Technology is not responsible for losses arising from reliance on website information or interruptions to access. Applicable statutory rights remain in effect.' },
+        { title: 'Service inquiries', body: 'Browsing the website or sending an inquiry does not create a contract or commit either party to a project. Any software development engagement is governed by a separate agreement between the parties.' },
+        { title: 'Changes and contact', body: 'We publish revised terms and their update date on this page. For questions about these terms, contact us at the email below.' },
+      ],
+    },
+  },
+  missing: { title: 'Page not found.', body: 'The page you’re looking for may have moved or the address may be incorrect.', action: 'Back to home' },
+  error: { title: 'Something went wrong.', body: 'We couldn’t display this page.', action: 'Reload page' },
+  seo: {
+    home: 'ETA Technology builds custom websites, e-commerce solutions, business software, and mobile applications for businesses.',
+    about: 'Meet ETA Technology, a software development company focused on practical, reliable, and maintainable digital solutions.',
+    services: 'Explore ETA Technology’s web development, e-commerce, business software, and mobile application services.',
+    work: 'See client work by ETA Technology across e-commerce, product showcases, business websites, and operational software.',
+    contact: 'Contact ETA Technology to discuss a custom software project by email, WhatsApp, Instagram, or Facebook.',
+    privacy: 'Learn how ETA Technology handles website information, language preferences, and messages you send through our contact channels.',
+    terms: 'Read the terms that apply when using the ETA Technology website, viewing our portfolio, or sending a service inquiry.',
+  },
+} satisfies Copy
