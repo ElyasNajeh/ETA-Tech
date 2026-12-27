@@ -26,11 +26,7 @@ export type ServiceCopy = Section & {
 export type ProjectCopy = Section & {
   problem: string
   solution: string
-  outcome: string
   modules: string[]
-  integrations: string
-  automation: string
-  infrastructure: string
 }
 
 export type DevStageCopy = {
@@ -196,11 +192,7 @@ export type Copy = {
     empty: string
     problemLabel: string
     solutionLabel: string
-    outcomeLabel: string
     modulesLabel: string
-    integrationsLabel: string
-    automationLabel: string
-    infrastructureLabel: string
     categories: Record<Category, string>
     projects: Record<ProjectId, ProjectCopy>
   }
