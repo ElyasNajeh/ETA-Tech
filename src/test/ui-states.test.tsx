@@ -24,7 +24,7 @@ afterEach(() => vi.mocked(syncHead).mockReset())
 
 const logo = { src: '/client.webp', width: 120, height: 80 }
 const screenshot = { src: '/screenshot.webp', width: 640, height: 320 }
-const project: Project = { id: 'emElyas', category: 'showcase' }
+const project: Project = { id: 'emElyas', category: 'showcase', serviceId: 'web' }
 
 it.each(languages)('shows a localized empty portfolio in %s', language => {
   render(<ProjectList language={language} projects={[]} />)

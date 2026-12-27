@@ -1,4 +1,4 @@
-import { company, languages, pages, route } from './config'
+import { brandName, company, languages, pages, route } from './config'
 import type { Language, Page } from './config'
 import { services } from './data'
 import { copy } from './i18n'
@@ -13,12 +13,14 @@ export type HeadEntry = {
 
 export function getSeo(language: Language, page: Page | 'missing', origin?: string, indexable = false, root = false) {
   const content = copy[language]
-  const title = page === 'home' ? `${company.name} | ${content.home.specialty}`
-    : `${page === 'missing' ? content.missing.title : content.nav[page]} | ${company.name}`
+  const name = brandName(language)
+  const title = page === 'home'
+    ? name
+    : `${page === 'missing' ? content.missing.title : content.nav[page]} | ${name}`
   const description = page === 'missing' ? content.missing.body : content.seo[page]
   const canonical = origin && page !== 'missing' && !root ? origin + route(language, page) : undefined
   const entries: HeadEntry[] = []
-  const meta = (name: string, value: string) => entries.push({ tag: 'meta', attributes: { name, content: value } })
+  const meta = (metaName: string, value: string) => entries.push({ tag: 'meta', attributes: { name: metaName, content: value } })
   const og = (property: string, value: string) => entries.push({ tag: 'meta', attributes: { property, content: value } })
   const link = (rel: string, href: string, attributes = {}) => entries.push({ tag: 'link', attributes: { rel, href, ...attributes } })
 
@@ -26,7 +28,7 @@ export function getSeo(language: Language, page: Page | 'missing', origin?: stri
   meta('robots', indexable && canonical ? 'index, follow' : 'noindex, follow')
   og('og:title', title)
   og('og:description', description)
-  og('og:site_name', company.name)
+  og('og:site_name', name)
   og('og:type', 'website')
   og('og:locale', language === 'ar' ? 'ar_PS' : 'en_US')
   og('og:locale:alternate', language === 'ar' ? 'en_US' : 'ar_PS')
@@ -39,9 +41,9 @@ export function getSeo(language: Language, page: Page | 'missing', origin?: stri
     og('og:image', image)
     og('og:image:width', '1200')
     og('og:image:height', '630')
-    og('og:image:alt', company.name)
+    og('og:image:alt', name)
     meta('twitter:image', image)
-    meta('twitter:image:alt', company.name)
+    meta('twitter:image:alt', name)
   }
 
   if (canonical && page !== 'missing') {
@@ -51,19 +53,28 @@ export function getSeo(language: Language, page: Page | 'missing', origin?: stri
     link('alternate', origin + route('en', page), { hreflang: 'x-default' })
 
     const organization = {
-      '@type': 'Organization', '@id': `${origin}/#organization`,
-      name: company.name, alternateName: company.fullName, url: origin,
-      logo: `${origin}/eta-social.jpg`, email: company.email, telephone: company.phone,
+      '@type': 'Organization',
+      '@id': `${origin}/#organization`,
+      name: company.name,
+      alternateName: [company.fullName, company.arabicName, company.arabicShortName],
+      url: origin,
+      logo: `${origin}/eta-social.jpg`,
+      email: company.email,
+      telephone: company.phone,
       sameAs: [company.instagram, company.facebook],
     }
     const graph: Record<string, unknown>[] = [organization, {
-      '@type': 'WebSite', '@id': `${origin}/#website`, url: origin, name: company.name,
-      publisher: { '@id': organization['@id'] }, inLanguage: languages,
+      '@type': 'WebSite',
+      '@id': `${origin}/#website`,
+      url: origin,
+      name,
+      publisher: { '@id': organization['@id'] },
+      inLanguage: languages,
     }]
     if (page === 'services') {
       for (const service of services) {
-        const { title: name, body } = content.services.items[service.id]
-        graph.push({ '@type': 'Service', name, description: body, url: `${canonical}#${service.id}`, provider: { '@id': organization['@id'] } })
+        const { title: serviceName, body } = content.services.items[service.id]
+        graph.push({ '@type': 'Service', name: serviceName, description: body, url: `${canonical}#${service.id}`, provider: { '@id': organization['@id'] } })
       }
     }
     if (page !== 'home') {
@@ -76,7 +87,8 @@ export function getSeo(language: Language, page: Page | 'missing', origin?: stri
       })
     }
     entries.push({
-      tag: 'script', attributes: { type: 'application/ld+json' },
+      tag: 'script',
+      attributes: { type: 'application/ld+json' },
       text: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c'),
     })
   }

@@ -7,6 +7,7 @@ Object.defineProperty(window, 'matchMedia', {
 })
 window.scrollTo = vi.fn()
 Element.prototype.scrollIntoView = vi.fn()
+HTMLCanvasElement.prototype.getContext = vi.fn(() => null)
 
 afterEach(() => {
   cleanup()

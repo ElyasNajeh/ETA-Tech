@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import type { Location } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Action } from './components/Shared'
-import { company, localeDirection, readPreferredLanguage, rememberLanguage, route, routeLanguage, routePage } from './config'
+import { brandName, localeDirection, readPreferredLanguage, rememberLanguage, route, routeLanguage, routePage } from './config'
 import type { Language } from './config'
 import { copy } from './i18n'
 import { About, Contact, Services, Work } from './pages/CompanyPages'
@@ -37,35 +37,45 @@ function RenderError({ language, showHome }: { language: Language; showHome: boo
   useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = localeDirection(language)
-    document.title = `${error.title} | ${company.name}`
+    document.title = `${error.title} | ${brandName(language)}`
     heading.current?.focus()
   }, [error.title, language])
 
-  return <main id="main-content" className="wrap status-page" lang={language} dir={localeDirection(language)}>
-    <h1 ref={heading} tabIndex={-1}>{error.title}</h1><p>{error.body}</p>
-    <div className="hero-actions">
-      <button className="action" type="button" onClick={() => window.location.reload()}>{error.action}</button>
-      {showHome && <Action to={route(language, 'home')} quiet>{missing.action}</Action>}
-    </div>
-  </main>
+  return (
+    <main id="main-content" className="wrap status-page" lang={language} dir={localeDirection(language)}>
+      <h1 ref={heading} tabIndex={-1}>{error.title}</h1>
+      <p>{error.body}</p>
+      <div className="hero-actions">
+        <button className="action" type="button" onClick={() => window.location.reload()}>{error.action}</button>
+        {showHome && <Action to={route(language, 'home')} quiet>{missing.action}</Action>}
+      </div>
+    </main>
+  )
 }
 
 const contentPages = { home: Home, about: About, services: Services, work: Work, contact: Contact, missing: NotFound }
 
+function logicalPageOf(pathname: string) {
+  return pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
+}
+
 export default function App() {
   const location = useLocation()
   const language = routeLanguage(location.pathname) ?? 'en'
-  return <ErrorBoundary pathname={location.pathname} language={language}>
-    <Site location={location} language={language} />
-  </ErrorBoundary>
+  return (
+    <ErrorBoundary pathname={location.pathname} language={language}>
+      <Site location={location} language={language} />
+    </ErrorBoundary>
+  )
 }
 
-function Site({ location: { pathname, search, hash }, language }: { location: Location; language: Language }) {
+function Site({ location: { pathname, search, hash, state }, language }: { location: Location; language: Language }) {
   const navigate = useNavigate()
   const root = pathname === '/'
   const explicitLanguage = routeLanguage(pathname)
   const page = root ? 'home' : routePage(pathname, language)
   const previousPath = useRef(pathname)
+  const previousLogical = useRef(logicalPageOf(pathname))
   const previousHash = useRef<string | undefined>(undefined)
 
   useEffect(() => {
@@ -84,25 +94,39 @@ function Site({ location: { pathname, search, hash }, language }: { location: Lo
 
   useEffect(() => {
     const changedPath = previousPath.current !== pathname
+    const currentLogical = logicalPageOf(pathname)
+    const changedLogicalPage = previousLogical.current !== currentLogical
     const changedHash = previousHash.current !== hash
     previousPath.current = pathname
+    previousLogical.current = currentLogical
     previousHash.current = hash
+
     if (!changedPath && !changedHash) return
+
+    const navState = state as { preserveScroll?: boolean; scrollY?: number } | null
+    if (changedPath && !changedLogicalPage) {
+      if (navState?.preserveScroll && typeof navState.scrollY === 'number') {
+        window.scrollTo({ top: navState.scrollY, left: 0, behavior: 'instant' })
+      }
+      return
+    }
+
     if (hash) {
       let id = hash.slice(1)
-      try { id = decodeURIComponent(id) } catch { /* Use the literal fragment if malformed. */ }
+      try { id = decodeURIComponent(id) } catch { /* Use literal fragment if malformed. */ }
       const target = document.getElementById(id)
       if (target) {
         target.focus({ preventScroll: true })
-        target.scrollIntoView()
+        target.scrollIntoView({ behavior: 'instant', block: 'start' })
         return
       }
     }
-    if (changedPath) {
-      window.scrollTo(0, 0)
+
+    if (changedPath && changedLogicalPage) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       document.getElementById('main-content')?.focus({ preventScroll: true })
     }
-  }, [pathname, hash])
+  }, [pathname, hash, state])
 
   let content: ReactNode
   if (page === 'privacy' || page === 'terms') {

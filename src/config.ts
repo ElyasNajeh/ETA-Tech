@@ -73,12 +73,23 @@ export function readPreferredLanguage() {
 
 export const company = {
   name: 'ETA Technology',
+  shortName: 'ETA',
+  arabicName: 'إيتا للتقنية',
+  arabicShortName: 'إيتا',
   fullName: 'Effective Technology Area',
   email: 'eta.tech.sol@gmail.com',
   phone: '+972 566080310',
   instagram: 'https://www.instagram.com/eta.technology?jplx=MXd6c3Z4bmp3NHhscQ==',
   facebook: 'https://www.facebook.com/share/1FghooXmn2/?mibextid=wwXIfr',
 } as const
+
+export function brandName(language: Language) {
+  return language === 'ar' ? company.arabicName : company.name
+}
+
+export function brandShortName(language: Language) {
+  return language === 'ar' ? company.arabicShortName : company.shortName
+}
 
 export const emailLink = (email: string) => `mailto:${email}`
 export const whatsAppLink = (phone: string) => `https://wa.me/${phone.replace(/[^0-9]/g, '')}`

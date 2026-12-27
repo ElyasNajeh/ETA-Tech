@@ -38,12 +38,26 @@ describe('localized routing and contact data', () => {
     expect(productionOrigin('https://eta.example/work')).toBeUndefined()
   })
 
-  it('uses exactly four services and eight distinct projects with bilingual content', () => {
+  it('uses exactly four services and ten ordered projects with bilingual content', () => {
     expect(services.map(service => service.id)).toEqual(['web', 'commerce', 'business', 'mobile'])
-    expect(new Set(projects.map(project => project.id)).size).toBe(8)
-    expect(projects.filter(project => project.url)).toHaveLength(7)
+    expect(projects.map(project => project.id)).toEqual([
+      'dotPharm',
+      'ihmom',
+      'legend',
+      'tomoor',
+      'arkanTravel',
+      'anesa',
+      'turmusayya',
+      'emElyas',
+      'flock',
+      'arkanCrm',
+    ])
+    expect(new Set(projects.map(project => project.id)).size).toBe(10)
+    expect(projects.filter(project => project.url)).toHaveLength(8)
     expect(projects.find(project => project.id === 'dotPharm')?.url).toBe('https://dotpharam.ps')
+    expect(projects.find(project => project.id === 'arkanTravel')?.url).toBe('https://arkan-travel.vercel.app/')
     expect(projects.find(project => project.id === 'flock')?.url).toBeUndefined()
+    expect(projects.find(project => project.id === 'arkanCrm')?.url).toBeUndefined()
     for (const language of languages) {
       for (const service of services) expect(copy[language].services.items[service.id].examples.length).toBeGreaterThanOrEqual(3)
       for (const project of projects) {

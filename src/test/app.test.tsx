@@ -38,21 +38,38 @@ describe('site integration', () => {
     await user.click(footer.getByRole('link', { name: 'Business Software' }))
     expect(screen.getByLabelText('Browser location')).toHaveTextContent('/en/services#business')
     expect(screen.getByRole('heading', { name: 'Business Software' })).toBeVisible()
-    await user.click(footer.getByRole('link', { name: 'Privacy Policy' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Privacy Policy')
-    await user.click(footer.getByRole('link', { name: 'Terms of Service' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Terms of Service')
+    await user.click(footer.getByRole('link', { name: copy.en.nav.privacy }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.en.nav.privacy)
+    await user.click(footer.getByRole('link', { name: copy.en.nav.terms }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.en.nav.terms)
   })
 
-  it('presents eight projects and leaves the private system without a website link', () => {
+  it('presents ten projects in priority order with private systems last and no website links', () => {
     renderRoute('/en/work')
     const main = within(screen.getByRole('main'))
-    expect(main.getAllByRole('heading', { level: 3 })).toHaveLength(8)
+    const headings = main.getAllByRole('heading', { level: 3 })
+    expect(headings).toHaveLength(10)
+    expect(headings.map(h => h.textContent)).toEqual([
+      'Dot Pharm',
+      'IHMOM Store',
+      'Legend Motors',
+      'Tomoor Cafe',
+      'Arkan Travel',
+      'Anesa Kids Center',
+      'Turmusayya Sweet',
+      'Em Elyas Dates',
+      'Flock360',
+      'Arkan Travel CRM',
+    ])
     const privateCard = main.getByRole('heading', { name: 'Flock360' }).closest('li')
     expect(privateCard).toHaveTextContent('Private Business System')
     expect(privateCard?.querySelector('a')).toBeNull()
+    const crmCard = main.getByRole('heading', { name: 'Arkan Travel CRM' }).closest('li')
+    expect(crmCard).toHaveTextContent('Private Business System')
+    expect(crmCard).not.toHaveTextContent(/development/i)
+    expect(crmCard?.querySelector('a')).toBeNull()
     const projectLinks = main.getAllByRole('link', { name: /^Visit website/ })
-    expect(projectLinks).toHaveLength(7)
+    expect(projectLinks).toHaveLength(8)
     for (const link of projectLinks) {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')

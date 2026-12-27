@@ -1,37 +1,141 @@
-import { LockKeyhole } from 'lucide-react'
+import { Layers, LockKeyhole } from 'lucide-react'
+import { useState } from 'react'
 import type { Project } from '../data'
 import { useCopy } from '../i18n'
 import { DiagonalArrow, ExternalLink, LogoImage } from './Shared'
 import type { PageProps } from './Shared'
+import { Button } from './ui/button'
+import { ModalDialog } from './ui/dialog'
+import { Empty } from './ui/empty'
 
-export function ProjectList({ language, projects }: PageProps & { projects: readonly Project[] }) {
+export function ProjectList({
+  language,
+  projects,
+  enableDetails = false,
+}: PageProps & { projects: readonly Project[]; enableDetails?: boolean }) {
   const copy = useCopy(language)
-  if (projects.length === 0) return <p className="project-copy">{copy.work.empty}</p>
+  const [selected, setSelected] = useState<Project | null>(null)
 
-  return <ul className="project-grid">
-    {projects.map(project => {
-      const { title, body } = copy.work.projects[project.id]
-      const image = project.screenshot ?? project.logo
-      return <li key={project.id} data-project={project.id} className={image ? 'project-card' : 'project-card project-card-text'}>
-        {image && <div className="project-image">
-          {project.screenshot
-            ? <LogoImage
-                asset={project.screenshot} name={title} className="project-screenshot"
-                fallback={<LogoImage asset={project.logo} name={title} />}
-              />
-            : <LogoImage asset={project.logo} name={title} />}
-        </div>}
-        <div className="project-info">
-          <p className="project-category">{copy.work.categories[project.category]}</p>
-          <h3><bdi>{title}</bdi></h3>
-          <p className="project-copy">{body}</p>
-          {project.isPrivate
-            ? <p className="private-project"><LockKeyhole size={16} aria-hidden="true" />{copy.ui.privateProject}</p>
-            : <ExternalLink url={project.url} label={`${copy.ui.visit} · ${title}`} detail={copy.ui.external} className="text-link">
-                {copy.ui.visit}<DiagonalArrow />
-              </ExternalLink>}
-        </div>
-      </li>
-    })}
-  </ul>
+  if (projects.length === 0) {
+    return <Empty icon={<Layers size={28} />} title={copy.work.empty} />
+  }
+
+  const selectedCopy = selected ? copy.work.projects[selected.id] : null
+
+  return (
+    <>
+      <ul className="project-grid">
+        {projects.map(project => {
+          const item = copy.work.projects[project.id]
+          const image = project.screenshot ?? project.logo
+          return (
+            <li
+              key={project.id}
+              id={project.id}
+              data-project={project.id}
+              className={image ? 'project-card' : 'project-card project-card-text'}
+            >
+              {image && (
+                <div className="project-image">
+                  {project.screenshot ? (
+                    <LogoImage
+                      asset={project.screenshot}
+                      name={item.title}
+                      className="project-screenshot"
+                      fallback={<LogoImage asset={project.logo} name={item.title} />}
+                    />
+                  ) : (
+                    <LogoImage asset={project.logo} name={item.title} />
+                  )}
+                </div>
+              )}
+              <div className="project-info">
+                <p className="project-category">{copy.work.categories[project.category]}</p>
+                <h3>
+                  <bdi>{item.title}</bdi>
+                </h3>
+                <p className="project-copy">{item.body}</p>
+                <div className="project-actions-row">
+                  {project.isPrivate ? (
+                    <p className="private-project">
+                      <LockKeyhole size={16} aria-hidden="true" />
+                      {copy.ui.privateProject}
+                    </p>
+                  ) : (
+                    <ExternalLink
+                      url={project.url}
+                      label={`${copy.ui.visit} ${item.title}`}
+                      detail={copy.ui.external}
+                      className="text-link"
+                    >
+                      {copy.ui.visit}
+                      <DiagonalArrow />
+                    </ExternalLink>
+                  )}
+                  {enableDetails && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelected(project)}
+                    >
+                      {copy.ui.viewDetails}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
+      {enableDetails && selected && selectedCopy && (
+        <ModalDialog
+          open={Boolean(selected)}
+          onOpenChange={open => {
+            if (!open) setSelected(null)
+          }}
+          title={selectedCopy.title}
+          description={copy.work.categories[selected.category]}
+          closeLabel={copy.ui.closeDialog}
+        >
+          <dl className="case-study-grid">
+            <div>
+              <dt>{copy.work.problemLabel}</dt>
+              <dd>{selectedCopy.problem}</dd>
+            </div>
+            <div>
+              <dt>{copy.work.solutionLabel}</dt>
+              <dd>{selectedCopy.solution}</dd>
+            </div>
+            <div>
+              <dt>{copy.work.outcomeLabel}</dt>
+              <dd>{selectedCopy.outcome}</dd>
+            </div>
+            <div>
+              <dt>{copy.work.modulesLabel}</dt>
+              <dd>
+                <ul className="case-study-modules">
+                  {selectedCopy.modules.map(mod => (
+                    <li key={mod}>{mod}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.work.integrationsLabel}</dt>
+              <dd>{selectedCopy.integrations}</dd>
+            </div>
+            <div>
+              <dt>{copy.work.automationLabel}</dt>
+              <dd>{selectedCopy.automation}</dd>
+            </div>
+            <div>
+              <dt>{copy.work.infrastructureLabel}</dt>
+              <dd>{selectedCopy.infrastructure}</dd>
+            </div>
+          </dl>
+        </ModalDialog>
+      )}
+    </>
+  )
 }

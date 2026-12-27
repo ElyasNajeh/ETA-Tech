@@ -30,11 +30,15 @@ function renderHead(entry) {
   return entry.tag === 'script' ? `${tag}${entry.text}</script>` : tag
 }
 
+const htmlTemplate = template
+  .replace(/^[ \t]*<meta\s+data-page-head\b[^>]*>\r?\n?/gm, '')
+  .replace(/^[ \t]*<script\s+data-page-head\b[^>]*>[\s\S]*?<\/script>\r?\n?/gm, '')
+
 async function renderFile(pathname, filename) {
   const language = routeLanguage(pathname) ?? 'en'
   const page = pathname === '/' ? 'home' : routePage(pathname, language)
   const { title, entries } = getSeo(language, page, origin, indexable, pathname === '/')
-  const html = template
+  const html = htmlTemplate
     .replace('<html lang="en" dir="ltr">', `<html lang="${language}" dir="${localeDirection(language)}">`)
     .replace('<title>ETA Technology</title>', () => [
       `<title>${escape(title)}</title>`,

@@ -1,0 +1,12 @@
+services:
+  eta-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
+    image: eta-technology-web:latest
+    container_name: eta-technology-web
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

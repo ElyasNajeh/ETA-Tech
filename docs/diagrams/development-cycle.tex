@@ -1,0 +1,87 @@
+% ETA Technology (إيتا): End-to-End Software Development Cycle Diagram
+% Compile with: pdflatex development-cycle.tex
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+\definecolor{etaNavy}{HTML}{0B1526}
+\definecolor{etaBlue}{HTML}{0369A1}
+\definecolor{etaTint}{HTML}{F0F9FF}
+\definecolor{etaSlate}{HTML}{475569}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  node distance=1.35cm and 0.9cm,
+  stage/.style={
+    rectangle,
+    rounded corners=5pt,
+    draw=etaBlue,
+    line width=1.1pt,
+    fill=etaTint,
+    minimum width=3.1cm,
+    minimum height=1.65cm,
+    align=center,
+    text=etaNavy,
+    inner sep=6pt
+  },
+  deliverable/.style={
+    rectangle,
+    rounded corners=3pt,
+    draw=etaSlate!60,
+    dashed,
+    line width=0.7pt,
+    fill=white,
+    minimum width=3.1cm,
+    minimum height=0.85cm,
+    align=center,
+    font=\sffamily\scriptsize,
+    text=etaSlate,
+    inner sep=4pt
+  },
+  flow/.style={
+    -{Stealth[length=2.8mm,width=2mm]},
+    line width=1.1pt,
+    draw=etaBlue
+  },
+  feedback/.style={
+    -{Stealth[length=2.6mm,width=1.8mm]},
+    line width=0.9pt,
+    dashed,
+    draw=etaSlate
+  }
+]
+
+% Main lifecycle stages (S1 -> S5)
+\node[stage] (s1) {\textbf{S1: Discovery}\\{\scriptsize Map bottlenecks \& roles}};
+\node[stage, right=of s1] (s2) {\textbf{S2: Architecture}\\{\scriptsize Schema, RTL/LTR \& plan}};
+\node[stage, right=of s2] (s3) {\textbf{S3: Build}\\{\scriptsize Incremental milestones}};
+\node[stage, right=of s3] (s4) {\textbf{S4: QA \& Testing}\\{\scriptsize Tests, axe \& viewports}};
+\node[stage, right=of s4] (s5) {\textbf{S5: Launch}\\{\scriptsize Release \& handover}};
+
+% Deliverables row
+\node[deliverable, below=0.75cm of s1] (d1) {Requirements brief\\\& priority list};
+\node[deliverable, below=0.75cm of s2] (d2) {System blueprint\\\& fixed timeline};
+\node[deliverable, below=0.75cm of s3] (d3) {Staging builds\\per milestone};
+\node[deliverable, below=0.75cm of s4] (d4) {Test sign-off \&\\defect resolution};
+\node[deliverable, below=0.75cm of s5] (d5) {Live production\\\& runbook docs};
+
+% Primary forward transitions
+\draw[flow] (s1) -- (s2);
+\draw[flow] (s2) -- (s3);
+\draw[flow] (s3) -- (s4);
+\draw[flow] (s4) -- (s5);
+
+% Deliverable links
+\foreach \i in {1,...,5} {
+  \draw[dotted, draw=etaSlate, line width=0.8pt] (s\i) -- (d\i);
+}
+
+% Iterative QA -> Build feedback loop with extra vertical clearance
+\draw[feedback] (s4.north) -- ++(0,1.05) -| node[pos=0.25, above, font=\sffamily\scriptsize, text=etaSlate] {Fixes and re-verification} (s3.north);
+
+% Cycle caption
+\node[above=2.1cm of s3, font=\sffamily\bfseries\normalsize, text=etaNavy] {ETA (Effective Technology Area): Engineering Lifecycle};
+
+\end{tikzpicture}
+\end{document}
