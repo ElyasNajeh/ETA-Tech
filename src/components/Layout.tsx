@@ -396,7 +396,10 @@ function Footer({ language }: { language: Language }) {
             <ul>
               <li>
                 <a href={emailLink(company.email)}>
-                  <bdi>{company.email}</bdi>
+                  <span className="footer-whatsapp-line">
+                    <Mail size={15} aria-hidden="true" />
+                    <bdi>{company.email}</bdi>
+                  </span>
                 </a>
               </li>
               <li>

@@ -44,11 +44,7 @@ export type DevStageCopy = {
 
 export type ProblemCopy = {
   title: string
-  bottleneck: string
-  solution: string
-  capabilities: string[]
-  relatedService: ServiceId
-  exampleProjectId: ProjectId
+  short: string
 }
 
 export type Copy = {

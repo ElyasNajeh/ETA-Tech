@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
+import { FolderKanban, GitBranch, LineChart, ShoppingCart } from 'lucide-react'
 import { company, route } from '../config'
-import { industryIds, projects, services } from '../data'
+import { problemIds, projects, services } from '../data'
+import type { ProblemId } from '../data'
 import { useCopy } from '../i18n'
-import { DevelopmentCycle } from '../components/DevelopmentCycle'
 import { EagleWingDivider, HeroEagleArrival, HeroNetworkBackground } from '../components/EagleMotion'
-import { SavingsEstimator, SolutionFinder, WorkflowComparison } from '../components/InteractiveProof'
 import { ProjectList } from '../components/ProjectList'
 import { Action, ContactCta, TextLink } from '../components/Shared'
 import type { PageProps } from '../components/Shared'
-import { ArchitectureBlueprint, ClientMarquee } from '../components/SystemShowcase'
+import { ClientMarquee } from '../components/SystemShowcase'
 import { AnimatedNumber } from '../components/ui/animated-number'
-import { Card, CardContent } from '../components/ui/card'
-import { Reveal } from '../components/ui/reveal'
+
+const problemIcons: Record<ProblemId, typeof FolderKanban> = {
+  paper: FolderKanban,
+  branches: GitBranch,
+  orders: ShoppingCart,
+  reporting: LineChart,
+}
 
 function RotatingStatement({ statements }: { statements: readonly string[] }) {
   const [index, setIndex] = useState(0)
@@ -41,7 +46,7 @@ function RotatingStatement({ statements }: { statements: readonly string[] }) {
 
 export function Home({ language }: PageProps) {
   const copy = useCopy(language)
-  const { home, ui, industries } = copy
+  const { home, ui, problems } = copy
   const numberLocale = language === 'ar' ? 'ar-EG' : 'en-US'
 
   return (
@@ -74,10 +79,8 @@ export function Home({ language }: PageProps) {
         <div className="wrap intro-inner">
           <h2 className="eyebrow">{copy.nav.about}</h2>
           <div>
-            <Reveal variant="fade">
-              <p>{home.summary}</p>
-              <TextLink to={route(language, 'about')}>{ui.readAbout}</TextLink>
-            </Reveal>
+            <p>{home.summary}</p>
+            <TextLink to={route(language, 'about')}>{ui.readAbout}</TextLink>
           </div>
         </div>
       </section>
@@ -85,51 +88,37 @@ export function Home({ language }: PageProps) {
       <section className="stats-band" aria-label={home.statsTitle}>
         <div className="wrap">
           <ul className="stats-grid">
-            {home.stats.map((stat, idx) => (
+            {home.stats.map(stat => (
               <li key={stat.label}>
-                <Reveal variant="scale" delay={idx * 60}>
-                  <p className="stat-value">
-                    <AnimatedNumber value={stat.value} suffix={stat.suffix} locale={numberLocale} />
-                  </p>
-                  <p className="stat-label">{stat.label}</p>
-                  <p className="stat-detail">{stat.detail}</p>
-                </Reveal>
+                <p className="stat-value">
+                  <AnimatedNumber value={stat.value} suffix={stat.suffix} locale={numberLocale} />
+                </p>
+                <p className="stat-label">{stat.label}</p>
+                <p className="stat-detail">{stat.detail}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <SolutionFinder language={language} />
-
-      <EagleWingDivider />
-
-      <WorkflowComparison language={language} />
-
-      <SavingsEstimator language={language} />
-
-      <section className="section section-tinted" id="capabilities">
+      <section className="section" id="problems">
         <div className="wrap">
-          <Reveal variant="blur">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">{copy.nav.services}</p>
-                <h2>{home.serviceTitle}</h2>
-                <p className="section-subtitle">{home.serviceSubtitle}</p>
-              </div>
-              <TextLink to={route(language, 'services')}>{ui.allServices}</TextLink>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{problems.eyebrow}</p>
+              <h2>{problems.title}</h2>
             </div>
-          </Reveal>
-          <ul className="service-preview">
-            {services.map(({ id, icon: Icon }, idx) => {
-              const item = copy.services.items[id]
+          </div>
+
+          <ul className="problems-simple-grid">
+            {problemIds.map(id => {
+              const Icon = problemIcons[id]
+              const item = problems.items[id]
               return (
-                <li key={id}>
-                  <Reveal variant="fade" delay={idx * 70}>
-                    <Icon size={26} strokeWidth={1.7} aria-hidden="true" />
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
-                  </Reveal>
+                <li key={id} className="problem-simple-item">
+                  <Icon size={42} strokeWidth={1.5} className="problem-simple-icon" aria-hidden="true" />
+                  <h3>{item.title}</h3>
+                  <p>{item.short}</p>
                 </li>
               )
             })}
@@ -137,66 +126,27 @@ export function Home({ language }: PageProps) {
         </div>
       </section>
 
-      <ArchitectureBlueprint language={language} />
-
-      <DevelopmentCycle language={language} />
-
-      <section className="section" id="after-launch">
+      <section className="section section-tinted" id="capabilities">
         <div className="wrap">
-          <Reveal variant="blur">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">{home.supportEyebrow}</p>
-                <h2>{home.supportTitle}</h2>
-                <p className="section-subtitle">{home.supportSubtitle}</p>
-              </div>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{copy.nav.services}</p>
+              <h2>{home.serviceTitle}</h2>
             </div>
-          </Reveal>
-          <div className="support-grid">
-            {home.supportItems.map((item, idx) => (
-              <Reveal key={item.title} variant="scale" delay={idx * 60} className="grid-card-reveal">
-                <Card className="support-card equal-card">
-                  <CardContent className="support-card-inner">
-                    <span className="support-index" aria-hidden="true">
-                      <bdi>0{idx + 1}</bdi>
-                    </span>
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
-                  </CardContent>
-                </Card>
-              </Reveal>
-            ))}
+            <TextLink to={route(language, 'services')}>{ui.allServices}</TextLink>
           </div>
-        </div>
-      </section>
-
-      <section className="section section-tinted" id="industries">
-        <div className="wrap">
-          <Reveal variant="blur">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">{industries.eyebrow}</p>
-                <h2>{industries.title}</h2>
-                <p className="section-subtitle">{industries.subtitle}</p>
-              </div>
-            </div>
-          </Reveal>
-          <div className="industries-grid">
-            {industryIds.map((id, idx) => {
-              const item = industries.items[id]
+          <ul className="service-preview">
+            {services.map(({ id, icon: Icon }) => {
+              const item = copy.services.items[id]
               return (
-                <Reveal key={id} variant="scale" delay={idx * 50} className="grid-card-reveal">
-                  <Card className="industry-card equal-card">
-                    <CardContent className="industry-card-inner">
-                      <h3>{item.title}</h3>
-                      <p className="industry-challenge">{item.challenge}</p>
-                      <p className="industry-solution">{item.solution}</p>
-                    </CardContent>
-                  </Card>
-                </Reveal>
+                <li key={id}>
+                  <Icon size={26} strokeWidth={1.7} aria-hidden="true" />
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </div>
       </section>
 
@@ -205,16 +155,13 @@ export function Home({ language }: PageProps) {
           <EagleWingDivider />
           <section className="section work-preview">
             <div className="wrap">
-              <Reveal variant="blur">
-                <div className="section-heading">
-                  <div>
-                    <p className="eyebrow">{copy.nav.work}</p>
-                    <h2>{home.workTitle}</h2>
-                    <p className="section-subtitle">{home.workSubtitle}</p>
-                  </div>
-                  <TextLink to={route(language, 'work')}>{ui.allWork}</TextLink>
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">{copy.nav.work}</p>
+                  <h2>{home.workTitle}</h2>
                 </div>
-              </Reveal>
+                <TextLink to={route(language, 'work')}>{ui.allWork}</TextLink>
+              </div>
               <ProjectList language={language} projects={projects.slice(0, 3)} enableDetails />
             </div>
           </section>

@@ -98,42 +98,40 @@ export function ProjectList({
           description={copy.work.categories[selected.category]}
           closeLabel={copy.ui.closeDialog}
         >
-          <dl className="case-study-grid">
-            <div>
-              <dt>{copy.work.problemLabel}</dt>
-              <dd>{selectedCopy.problem}</dd>
+          <div className="case-study-compact">
+            <div className="case-study-block">
+              <p className="case-study-label">{copy.work.problemLabel}</p>
+              <p className="case-study-text">{selectedCopy.problem}</p>
             </div>
-            <div>
-              <dt>{copy.work.solutionLabel}</dt>
-              <dd>{selectedCopy.solution}</dd>
+
+            <div className="case-study-block">
+              <p className="case-study-label">{copy.work.solutionLabel}</p>
+              <p className="case-study-text">{selectedCopy.solution}</p>
             </div>
-            <div>
-              <dt>{copy.work.outcomeLabel}</dt>
-              <dd>{selectedCopy.outcome}</dd>
+
+            <div className="case-study-block">
+              <p className="case-study-label">{copy.work.modulesLabel}</p>
+              <ul className="case-study-modules">
+                {selectedCopy.modules.map(mod => (
+                  <li key={mod}>{mod}</li>
+                ))}
+              </ul>
             </div>
-            <div>
-              <dt>{copy.work.modulesLabel}</dt>
-              <dd>
-                <ul className="case-study-modules">
-                  {selectedCopy.modules.map(mod => (
-                    <li key={mod}>{mod}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-            <div>
-              <dt>{copy.work.integrationsLabel}</dt>
-              <dd>{selectedCopy.integrations}</dd>
-            </div>
-            <div>
-              <dt>{copy.work.automationLabel}</dt>
-              <dd>{selectedCopy.automation}</dd>
-            </div>
-            <div>
-              <dt>{copy.work.infrastructureLabel}</dt>
-              <dd>{selectedCopy.infrastructure}</dd>
-            </div>
-          </dl>
+
+            {!selected.isPrivate && selected.url && (
+              <div className="case-study-footer">
+                <ExternalLink
+                  url={selected.url}
+                  label={`${copy.ui.visit} ${selectedCopy.title}`}
+                  detail={copy.ui.external}
+                  className="action"
+                >
+                  {copy.ui.visit}
+                  <DiagonalArrow />
+                </ExternalLink>
+              </div>
+            )}
+          </div>
         </ModalDialog>
       )}
     </>

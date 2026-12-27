@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -11,7 +11,7 @@ function renderRoute(path: string) {
   return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 }
 
-describe('theme, localization, and interactive features', () => {
+describe('theme, localization, and streamlined site', () => {
   beforeEach(() => {
     localStorage.clear()
     delete document.documentElement.dataset.theme
@@ -51,48 +51,44 @@ describe('theme, localization, and interactive features', () => {
     }
   })
 
-  it('supports Solution Finder tabs, Workflow toggle, ROI estimator sliders, and clean marquee without pause button', async () => {
+  it('keeps the homepage streamlined with a cardless 2x2 problems grid and Featured deployments', () => {
     renderRoute('/en')
-    const user = userEvent.setup()
+    expect(document.querySelector('#workflow-comparison')).toBeNull()
+    expect(document.querySelector('#savings-estimator')).toBeNull()
+    expect(document.querySelector('#architecture')).toBeNull()
+    expect(document.querySelector('#development-cycle')).toBeNull()
+    expect(document.querySelector('#after-launch')).toBeNull()
+    expect(document.querySelector('#industries')).toBeNull()
 
-    expect(document.querySelector('.hero-scroll')).toBeNull()
-    expect(screen.queryByRole('button', { name: /pause client slider/i })).not.toBeInTheDocument()
-
-    const ordersTab = screen.getByRole('tab', { name: copy.en.problems.items.orders.title })
-    await user.click(ordersTab)
-    expect(ordersTab).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText(copy.en.problems.items.orders.solution)).toBeVisible()
-
-    const workflowSwitch = screen.getByRole('switch')
-    expect(workflowSwitch).toHaveAttribute('aria-checked', 'true')
-    expect(document.querySelector('table')).toBeNull()
-    await user.click(workflowSwitch)
-    expect(workflowSwitch).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getByText(copy.en.workflowCompare.rows[0].manual)).toBeVisible()
+    const problems = document.querySelector('.problems-simple-grid')
+    expect(problems).not.toBeNull()
+    expect(within(problems as HTMLElement).getAllByRole('listitem')).toHaveLength(4)
 
     const banner = within(screen.getByRole('banner'))
     expect(banner.getByRole('link', { name: /Facebook/i })).toBeInTheDocument()
     expect(banner.getByRole('link', { name: /Instagram/i })).toBeInTheDocument()
+    expect(banner.getByRole('link', { name: /WhatsApp/i })).toBeInTheDocument()
 
-    const teamSlider = screen.getByLabelText(copy.en.roi.teamLabel)
-    fireEvent.change(teamSlider, { target: { value: '10' } })
-    expect(teamSlider).toHaveValue('10')
+    const workSection = document.querySelector('.work-preview')
+    const featured = within(workSection as HTMLElement).getAllByRole('heading', { level: 3 }).map(h => h.textContent)
+    expect(featured).toEqual(['Dot Pharm', 'IHMOM Store', 'Legend Motors'])
   })
 
-  it('renders interactive development cycle without LaTeX source toggle and collapsible Our Values', async () => {
+  it('renders Dot Pharm accurately as cosmetics and beauty in English and Arabic', () => {
+    expect(copy.en.work.projects.dotPharm.body.toLowerCase()).toContain('cosmetics')
+    expect(copy.ar.work.projects.dotPharm.body).toContain('التجميل')
+    expect(copy.ar.work.projects.dotPharm.body).not.toContain('صيدلية')
+  })
+
+  it('renders collapsible Our Values without crowded sections on About page', async () => {
     renderRoute('/en/about')
+    expect(document.querySelector('#standards')).toBeNull()
+    expect(document.querySelector('#development-cycle')).toBeNull()
     const user = userEvent.setup()
-
-    const launchButton = screen.getByRole('button', { name: /Launch and Support/i })
-    await user.click(launchButton)
-    expect(launchButton).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(copy.en.devCycle.stages.launch.deliverable)).toBeVisible()
-    expect(screen.queryByText(/View LaTeX/i)).not.toBeInTheDocument()
-
-    const reliabilityBtn = screen.getByRole('button', { name: 'Reliability' })
-    await user.click(reliabilityBtn)
-    expect(reliabilityBtn).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(copy.en.about.values[3].body)).toBeVisible()
+    const qualityBtn = screen.getByRole('button', { name: 'Quality' })
+    await user.click(qualityBtn)
+    expect(qualityBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(copy.en.about.values[2].body)).toBeVisible()
   })
 
   it('shows clickable review project links for delivered services and hides mobile rating', async () => {
@@ -114,13 +110,5 @@ describe('theme, localization, and interactive features', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: copy.en.work.categories.commerce }))
     expect(within(screen.getByRole('main')).getAllByRole('heading', { level: 3 })).toHaveLength(2)
-  })
-
-  it('features Dot Pharm, IHMOM Store, and Legend Motors as Selected deployments on Home', () => {
-    renderRoute('/en')
-    const workSection = document.querySelector('.work-preview')
-    expect(workSection).not.toBeNull()
-    const featured = within(workSection as HTMLElement).getAllByRole('heading', { level: 3 }).map(h => h.textContent)
-    expect(featured).toEqual(['Dot Pharm', 'IHMOM Store', 'Legend Motors'])
   })
 })
